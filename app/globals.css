@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* ------------------------------------------------------------------
+   「たんけんノート」トークン: 子ども向け公共データサービスのため、
+   常に明るい配色(紙+インク)で固定する。ダークモード切替は行わない。
+------------------------------------------------------------------- */
+@theme {
+  --color-paper: #f1ead9;
+  --color-paper-deep: #e8dfc7;
+  --color-paper-line: #d9c9a3;
+  --color-ink: #23301f;
+  --color-ink-soft: #5c6a52;
+  --color-pine: #2f5d50;
+  --color-pine-deep: #1f4038;
+  --color-stamp: #c1440e;
+  --color-stamp-deep: #9a350a;
+  --color-sky: #3e6e8e;
+
+  --color-tag-asobi: #b23a48;
+  --color-tag-craft: #c1440e;
+  --color-tag-book: #2f5d50;
+  --color-tag-nature: #5b7b3a;
+  --color-tag-science: #4a5899;
+  --color-tag-sports: #21618c;
+  --color-tag-art: #7b4b94;
+  --color-tag-afterschool: #a9782f;
+
+  --font-mono: ui-monospace, "SF Mono", "Space Mono", Menlo, Consolas, monospace;
+}
+
+body {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo,
+    system-ui, sans-serif;
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-paper-line) 1px, transparent 1px);
+  background-size: 100% 2rem;
+  background-position: 0 4.5rem;
+}
+
+/* 見出しに引くインクの手描き線 */
+.ink-underline {
+  position: relative;
+  display: inline-block;
+}
+.ink-underline::after {
+  content: "";
+  position: absolute;
+  left: -0.15em;
+  right: -0.15em;
+  bottom: -0.12em;
+  height: 0.4em;
+  background: currentColor;
+  opacity: 0.18;
+  border-radius: 999px 999px 999px 999px / 60% 60% 40% 40%;
+  transform: rotate(-0.6deg);
+  z-index: -1;
+}
+
+/* スタンプ台紙: このアプリの署名要素。丸いインクスタンプの見た目を作る */
+.stamp-badge {
+  --stamp-color: var(--color-ink);
+  position: relative;
+  border-radius: 999px;
+  border: 2.5px solid var(--stamp-color);
+  color: var(--stamp-color);
+  background: color-mix(in srgb, var(--stamp-color) 7%, transparent);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.stamp-badge::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 999px;
+  border: 1px dashed color-mix(in srgb, var(--stamp-color) 45%, transparent);
+  pointer-events: none;
+}
+.stamp-badge:hover {
+  transform: translateY(-1px) rotate(-1deg);
+}
+.stamp-badge[data-active="true"] {
+  background: var(--stamp-color);
+  color: var(--color-paper);
+  transform: rotate(-2deg) scale(1.03);
+  box-shadow: 2px 3px 0 0 color-mix(in srgb, var(--stamp-color) 55%, black);
+}
+.stamp-badge[data-active="true"]::before {
+  border-color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+}
+
+/* 図書目録カード風のリストカード */
+.index-card {
+  position: relative;
+  background: color-mix(in srgb, var(--color-paper) 40%, white 60%);
+  border: 1.5px solid var(--color-paper-line);
+  border-top-width: 6px;
+  border-radius: 0.5rem;
+}
+
+.font-mono-tab {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}

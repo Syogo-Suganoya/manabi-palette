@@ -1,0 +1,51 @@
+name: Deploy to Cloudflare Workers
+
+# main への push で本番へ自動デプロイする（手動実行も可）。
+# シードデータ（db/init/02_seed.sql）はDB側にあるため、このワークフローはアプリのみを更新する。
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  workflow_dispatch:
+
+# 同じブランチのデプロイが重ならないようにする（後発を優先し、実行中のものはキャンセル）
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint / 型チェック
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+
+  deploy:
+    name: デプロイ
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # account_id と hyperdrive.id は秘匿情報ではないため wrangler.jsonc にコミットしてある。
+      # CIに渡す秘密は APIトークン ひとつだけ。
+      - name: ビルドしてデプロイ
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run cf:deploy

@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: manabiba-db
+    environment:
+      POSTGRES_USER: manabiba
+      POSTGRES_PASSWORD: manabiba
+      POSTGRES_DB: manabiba
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d
+      - manabiba-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U manabiba -d manabiba"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  manabiba-pgdata:

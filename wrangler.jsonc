@@ -1,0 +1,25 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "manabiba",
+	"account_id": "a128e75b7210f99f780cccff2c2cf5ab",
+	"compatibility_date": "2026-07-31",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	// 全ページがリクエスト毎にDBを引く動的レンダリングでISR/キャッシュを使わないため、
+	// OpenNextのキャッシュ用 WORKER_SELF_REFERENCE バインディングは設定しない
+	// （設定するとnext devでworkerdが未デプロイのserviceを解決できずエラーを出す）
+	// see https://opennext.js.org/cloudflare/caching
+	"hyperdrive": [
+		{
+			// Neon(Postgres)へのTCP接続をHyperdrive経由でプールする
+			// idはCloudflareでHyperdrive設定を作成後に発行される（DEPLOY.md 手順4参照）
+			"binding": "HYPERDRIVE",
+			"id": "431eb1f2b95442f1a22b56bbdf196e2d",
+			"localConnectionString": "postgres://manabiba:manabiba@localhost:5434/manabiba"
+		}
+	]
+}
